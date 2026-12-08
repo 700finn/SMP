@@ -1,0 +1,207 @@
+name: SmpCore
+version: 1.0.0
+main: de.smp.core.SmpCore
+api-version: '1.21'
+softdepend: [ViaVersion, ViaBackwards, Multiverse-Core, LuckPerms]
+description: SMP-Komplettpaket
+
+commands:
+  spawn:
+    description: "Zum Spawn"
+    usage: "/spawn"
+  setspawn:
+    description: "Spawn setzen"
+    usage: "/setspawn"
+  crate:
+    description: "Crates verwalten"
+    usage: "/crate <create|additem|place|remove|givekey|list|delete>"
+  sus:
+    description: "Verdaechtige Spieler"
+    usage: "/sus [view|clear] [Spieler]"
+  sustp:
+    description: "Zum zuletzt angesehenen verdaechtigen Spieler"
+    usage: "/sustp"
+  afk:
+    description: "AFK-Welt (Shards)"
+    usage: "/afk"
+  shop:
+    description: "Shop"
+    usage: "/shop"
+  shardshop:
+    description: "Shard-Shop"
+    usage: "/shardshop"
+  addtoshardshop:
+    description: "Item in der Hand zum Shard-Shop hinzufuegen"
+    usage: "/addtoshardshop <Preis>"
+  sell:
+    description: "Items verkaufen"
+    usage: "/sell [all]"
+    aliases: [sellall]
+  balance:
+    description: "Kontostand"
+    usage: "/balance [Spieler]"
+    aliases: [bal, money]
+  pay:
+    description: "Geld senden"
+    usage: "/pay <Spieler> <Betrag>"
+  baltop:
+    description: "Reichste Spieler"
+    usage: "/baltop"
+  shards:
+    description: "Deine Shards"
+    usage: "/shards"
+  rtp:
+    description: "Zufallsteleport"
+    usage: "/rtp"
+  home:
+    description: "Zu einem Home"
+    usage: "/home [Name]"
+  sethome:
+    description: "Home setzen"
+    usage: "/sethome [Name]"
+  delhome:
+    description: "Home loeschen"
+    usage: "/delhome <Name>"
+  bounty:
+    description: "Kopfgeld aussetzen"
+    usage: "/bounty <Spieler> <Betrag>"
+  eco:
+    description: "Wirtschaft verwalten"
+    usage: "/eco <give|take|set> <money|shards> <Spieler> <Betrag>"
+  smpcore:
+    description: "Config neu laden"
+    usage: "/smpcore"
+  freeze:
+    description: "Spieler einfrieren"
+    usage: "/freeze <Spieler>"
+  mute:
+    description: "Spieler muten"
+    usage: "/mute <Spieler> [Minuten]"
+  unmute:
+    description: "Spieler entmuten"
+    usage: "/unmute <Spieler>"
+  vanish:
+    description: "Unsichtbar werden"
+    usage: "/vanish"
+  invsee:
+    description: "Inventar eines Spielers ansehen"
+    usage: "/invsee <Spieler>"
+  staffchat:
+    description: "Staff-Chat"
+    usage: "/staffchat [Nachricht]"
+    aliases: [sc]
+  clearchat:
+    description: "Chat leeren"
+    usage: "/clearchat"
+    aliases: [cc]
+
+permissions:
+  # ---- Einzelne Berechtigungen ----
+  smp.staff:
+    description: "Sieht Staff-Chat, Anticheat-Warnungen und Vanish-Spieler"
+    default: false
+  smp.staffchat:
+    description: "/staffchat"
+    default: false
+  smp.mute:
+    description: "/mute und /unmute"
+    default: false
+  smp.clearchat:
+    description: "/clearchat"
+    default: false
+  smp.sus:
+    description: "/sus und /sustp"
+    default: false
+  smp.sus.bypass:
+    description: "Wird vom Anticheat nicht geflaggt"
+    default: false
+  smp.freeze:
+    description: "/freeze"
+    default: false
+  smp.vanish:
+    description: "/vanish"
+    default: false
+  smp.invsee:
+    description: "/invsee (nur ansehen)"
+    default: false
+  smp.invsee.edit:
+    description: "/invsee mit Bearbeiten"
+    default: false
+  smp.setspawn:
+    description: "/setspawn"
+    default: false
+  smp.crate:
+    description: "/crate"
+    default: false
+  smp.shardshop.add:
+    description: "/addtoshardshop"
+    default: false
+  smp.eco:
+    description: "/eco"
+    default: false
+  smp.reload:
+    description: "/smpcore"
+    default: false
+  smp.homes.unlimited:
+    description: "Unbegrenzt Homes"
+    default: false
+  smp.perk.rtp.nocooldown:
+    description: "Kein /rtp-Cooldown"
+    default: false
+
+  # ---- Rang-Pakete (Perks) ----
+  smp.rank.vip:
+    description: "VIP: 5 Homes, +25% Shards"
+    default: false
+    children:
+      smp.perk.homes.5: true
+      smp.perk.shards.25: true
+  smp.rank.vipplus:
+    description: "VIP+: 8 Homes, +50% Shards, kein RTP-Cooldown"
+    default: false
+    children:
+      smp.rank.vip: true
+      smp.perk.homes.8: true
+      smp.perk.shards.50: true
+      smp.perk.rtp.nocooldown: true
+  smp.rank.media:
+    description: "Media: 10 Homes, +75% Shards, kein RTP-Cooldown"
+    default: false
+    children:
+      smp.rank.vipplus: true
+      smp.perk.homes.10: true
+      smp.perk.shards.75: true
+
+  # ---- Rang-Pakete (Staff) ----
+  smp.rank.helper:
+    description: "Helper: Chat-Moderation, Staff-Chat, Anticheat ansehen"
+    default: false
+    children:
+      smp.staff: true
+      smp.staffchat: true
+      smp.mute: true
+      smp.clearchat: true
+      smp.sus: true
+  smp.rank.mod:
+    description: "Mod: Helper + Freeze, Vanish, Invsee"
+    default: false
+    children:
+      smp.rank.helper: true
+      smp.freeze: true
+      smp.vanish: true
+      smp.invsee: true
+      smp.sus.bypass: true
+  smp.admin:
+    description: "Admin: alles"
+    default: op
+    children:
+      smp.rank.mod: true
+      smp.rank.vipplus: true
+      smp.invsee.edit: true
+      smp.setspawn: true
+      smp.crate: true
+      smp.shardshop.add: true
+      smp.eco: true
+      smp.reload: true
+      smp.homes.unlimited: true
+      smp.perk.rtp.nocooldown: true
