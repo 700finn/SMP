@@ -20,12 +20,16 @@ import java.io.IOException;
 import java.util.*;
 
 public class Shops implements Listener {
-    public record Entry(Material mat, double buy, double sell) {}
+    public record Entry(Material mat, double buy) {}
 
     public record ShardItem(ItemStack item, long price) {}
 
+    public record Category(String id, String name, Material icon, List<Entry> items) {}
+
+    private static final Set<String> LOCKED = Set.of("shopmain", "shopcat", "shard", "crate");
+
     private final SmpCore p;
-    private final Map<Material, Entry> normal = new LinkedHashMap<>();
+    private final Map<String, Category> cats = new LinkedHashMap<>();
     private final List<ShardItem> shard = new ArrayList<>();
     private final File shardFile;
     private final YamlConfiguration shardYml;
@@ -38,14 +42,25 @@ public class Shops implements Listener {
     }
 
     public void load() {
-        normal.clear();
+        cats.clear();
         YamlConfiguration y = YamlConfiguration.loadConfiguration(new File(p.getDataFolder(), "shop.yml"));
-        ConfigurationSection s = y.getConfigurationSection("items");
-        if (s != null) {
-            for (String k : s.getKeys(false)) {
-                Material m = Material.matchMaterial(k);
-                if (m == null || !m.isItem()) continue;
-                normal.put(m, new Entry(m, s.getDouble(k + ".buy", -1), s.getDouble(k + ".sell", -1)));
+        ConfigurationSection cs = y.getConfigurationSection("categories");
+        if (cs != null) {
+            for (String id : cs.getKeys(false)) {
+                ConfigurationSection c = cs.getConfigurationSection(id);
+                if (c == null) continue;
+                Material icon = Material.matchMaterial(c.getString("icon", "CHEST"));
+                if (icon == null) icon = Material.CHEST;
+                List<Entry> items = new ArrayList<>();
+                ConfigurationSection is = c.getConfigurationSection("items");
+                if (is != null) {
+                    for (String k : is.getKeys(false)) {
+                        Material m = Material.matchMaterial(k);
+                        double price = is.getDouble(k, -1);
+                        if (m != null && m.isItem() && price >= 0) items.add(new Entry(m, price));
+                    }
+                }
+                cats.put(id, new Category(id, c.getString("name", id), icon, items));
             }
         }
         shard.clear();
@@ -78,33 +93,73 @@ public class Shops implements Listener {
         }
     }
 
-    public double sellPrice(Material m) {
-        Entry e = normal.get(m);
-        return e == null || e.sell() < 0 ? 0 : e.sell();
+    private static ItemStack named(Material m, String name, String... lore) {
+        ItemStack it = new ItemStack(m);
+        ItemMeta meta = it.getItemMeta();
+        meta.displayName(SmpCore.lore(name));
+        if (lore.length > 0) {
+            List<Component> l = new ArrayList<>();
+            for (String s : lore) l.add(SmpCore.lore(s));
+            meta.lore(l);
+        }
+        it.setItemMeta(meta);
+        return it;
     }
 
-    // ---------- GUIs ----------
+    // ---------- Hauptmenue: Kategorien ----------
     public void openShop(Player pl) {
-        Menu m = new Menu("shop");
-        Inventory inv = Bukkit.createInventory(m, 54, SmpCore.c("<gold><bold>Shop"));
+        Menu m = new Menu("shopmain");
+        int size = cats.size() > 7 ? 36 : 27;
+        Inventory inv = Bukkit.createInventory(m, size, SmpCore.c("<gold><bold>Shop"));
         m.inv = inv;
         int i = 0;
-        for (Entry e : normal.values()) {
-            if (i >= 54) break;
-            ItemStack it = new ItemStack(e.mat());
-            ItemMeta meta = it.getItemMeta();
-            List<Component> lore = new ArrayList<>();
-            if (e.buy() >= 0) lore.add(SmpCore.lore("<green>Kaufen: $" + SmpCore.fmt(e.buy()) + " <gray>(Linksklick, Shift = 64)"));
-            if (e.sell() >= 0) lore.add(SmpCore.lore("<red>Verkaufen: $" + SmpCore.fmt(e.sell()) + " <gray>(Rechtsklick, Shift = 64)"));
-            meta.lore(lore);
-            it.setItemMeta(meta);
-            inv.setItem(i, it);
-            m.refs.add(e);
+        for (Category c : cats.values()) {
+            int slot = 10 + i + (i / 7) * 2;
+            if (slot >= size) break;
+            inv.setItem(slot, named(c.icon(), c.name(), "<gray>" + c.items().size() + " Items", "<yellow>Klicken zum Oeffnen"));
+            m.slots.put(slot, c);
             i++;
         }
         pl.openInventory(inv);
     }
 
+    // ---------- Kategorie-Seite ----------
+    public void openCategory(Player pl, String id, int page) {
+        Category c = cats.get(id);
+        if (c == null) return;
+        int per = 45;
+        int pages = Math.max(1, (c.items().size() + per - 1) / per);
+        page = Math.max(0, Math.min(page, pages - 1));
+        Menu m = new Menu("shopcat");
+        m.cat = id;
+        m.page = page;
+        Inventory inv = Bukkit.createInventory(m, 54, SmpCore.c(c.name() + " <dark_gray>(" + (page + 1) + "/" + pages + ")"));
+        m.inv = inv;
+        int start = page * per;
+        for (int i = 0; i < per && start + i < c.items().size(); i++) {
+            Entry e = c.items().get(start + i);
+            inv.setItem(i, named(e.mat(), "<white>" + e.mat().name(),
+                    "<green>Preis: $" + SmpCore.fmt(e.buy()),
+                    "<gray>Linksklick: 1 Stueck",
+                    "<gray>Shift + Linksklick: ein Stack"));
+            m.slots.put(i, e);
+        }
+        ItemStack pane = named(Material.BLACK_STAINED_GLASS_PANE, " ");
+        for (int i = 45; i < 54; i++) inv.setItem(i, pane);
+        inv.setItem(45, named(Material.BARRIER, "<red>Zurueck"));
+        m.slots.put(45, "back");
+        if (page > 0) {
+            inv.setItem(47, named(Material.ARROW, "<yellow>Vorherige Seite"));
+            m.slots.put(47, "prev");
+        }
+        if (page < pages - 1) {
+            inv.setItem(51, named(Material.ARROW, "<yellow>Naechste Seite"));
+            m.slots.put(51, "next");
+        }
+        pl.openInventory(inv);
+    }
+
+    // ---------- Shard-Shop ----------
     public void openShard(Player pl) {
         Menu m = new Menu("shard");
         Inventory inv = Bukkit.createInventory(m, 54, SmpCore.c("<aqua><bold>Shard-Shop"));
@@ -119,23 +174,34 @@ public class Shops implements Listener {
             meta.lore(lore);
             it.setItemMeta(meta);
             inv.setItem(i, it);
-            m.refs.add(s);
+            m.slots.put(i, s);
             i++;
         }
         pl.openInventory(inv);
     }
 
+    // ---------- Klicks ----------
     @EventHandler
     public void onClick(InventoryClickEvent e) {
-        if (!(e.getView().getTopInventory().getHolder() instanceof Menu m)) return;
+        if (!(e.getView().getTopInventory().getHolder() instanceof Menu m) || !LOCKED.contains(m.type)) return;
         e.setCancelled(true);
         if (e.getClickedInventory() != e.getView().getTopInventory()) return;
         if (!(e.getWhoClicked() instanceof Player pl)) return;
-        int slot = e.getSlot();
-        if (slot < 0 || slot >= m.refs.size()) return;
+        Object ref = m.slots.get(e.getSlot());
+        if (ref == null) return;
         switch (m.type) {
-            case "shop" -> shopClick(pl, (Entry) m.refs.get(slot), e.getClick());
-            case "shard" -> shardClick(pl, (ShardItem) m.refs.get(slot));
+            case "shopmain" -> {
+                if (ref instanceof Category c) openCategory(pl, c.id(), 0);
+            }
+            case "shopcat" -> {
+                if (ref instanceof Entry en) buy(pl, en, e.getClick());
+                else if ("back".equals(ref)) openShop(pl);
+                else if ("prev".equals(ref)) openCategory(pl, m.cat, m.page - 1);
+                else if ("next".equals(ref)) openCategory(pl, m.cat, m.page + 1);
+            }
+            case "shard" -> {
+                if (ref instanceof ShardItem si) shardClick(pl, si);
+            }
             default -> {
             }
         }
@@ -143,39 +209,24 @@ public class Shops implements Listener {
 
     @EventHandler
     public void onDrag(InventoryDragEvent e) {
-        if (e.getView().getTopInventory().getHolder() instanceof Menu) e.setCancelled(true);
+        if (e.getView().getTopInventory().getHolder() instanceof Menu m && LOCKED.contains(m.type)) e.setCancelled(true);
     }
 
-    private void shopClick(Player pl, Entry en, ClickType click) {
-        boolean shift = click.isShiftClick();
-        if (click.isLeftClick()) {
-            if (en.buy() < 0) {
-                p.msg(pl, "<red>Das kann man nicht kaufen.");
-                return;
-            }
-            int amt = shift ? en.mat().getMaxStackSize() : 1;
-            double cost = en.buy() * amt;
-            if (p.data.get(pl.getUniqueId(), "money") < cost) {
-                p.msg(pl, "<red>Dir fehlen $" + SmpCore.fmt(cost - p.data.get(pl.getUniqueId(), "money")));
-                return;
-            }
-            p.data.add(pl.getUniqueId(), "money", -cost);
-            SmpCore.give(pl, new ItemStack(en.mat(), amt));
-            p.msg(pl, "<green>Gekauft: " + amt + "x " + en.mat().name() + " fuer $" + SmpCore.fmt(cost));
-        } else if (click.isRightClick()) {
-            if (en.sell() < 0) {
-                p.msg(pl, "<red>Das kann man nicht verkaufen.");
-                return;
-            }
-            int sold = take(pl, en.mat(), shift ? 64 : 1);
-            if (sold == 0) {
-                p.msg(pl, "<red>Du hast nichts davon im Inventar.");
-                return;
-            }
-            double gain = sold * en.sell();
-            p.data.add(pl.getUniqueId(), "money", gain);
-            p.msg(pl, "<green>Verkauft: " + sold + "x " + en.mat().name() + " fuer $" + SmpCore.fmt(gain));
+    private void buy(Player pl, Entry en, ClickType click) {
+        if (!click.isLeftClick()) {
+            p.msg(pl, "<gray>Verkaufen geht mit <yellow>/sell<gray>.");
+            return;
         }
+        int amt = click.isShiftClick() ? en.mat().getMaxStackSize() : 1;
+        double cost = en.buy() * amt;
+        double have = p.data.get(pl.getUniqueId(), "money");
+        if (have < cost) {
+            p.msg(pl, "<red>Dir fehlen $" + SmpCore.fmt(cost - have));
+            return;
+        }
+        p.data.add(pl.getUniqueId(), "money", -cost);
+        SmpCore.give(pl, new ItemStack(en.mat(), amt));
+        p.msg(pl, "<green>Gekauft: " + amt + "x " + en.mat().name() + " fuer $" + SmpCore.fmt(cost));
     }
 
     private void shardClick(Player pl, ShardItem si) {
@@ -187,55 +238,5 @@ public class Shops implements Listener {
         p.data.add(pl.getUniqueId(), "shards", -si.price());
         SmpCore.give(pl, si.item().clone());
         p.msg(pl, "<green>Gekauft fuer <aqua>" + si.price() + " Shards<green>.");
-    }
-
-    /** Entfernt bis zu max Items (ohne Meta) aus dem Inventar und gibt die Anzahl zurueck. */
-    private int take(Player pl, Material m, int max) {
-        int removed = 0;
-        ItemStack[] c = pl.getInventory().getStorageContents();
-        for (int i = 0; i < c.length && removed < max; i++) {
-            ItemStack it = c[i];
-            if (it == null || it.getType() != m || it.hasItemMeta()) continue;
-            int t = Math.min(it.getAmount(), max - removed);
-            removed += t;
-            if (t == it.getAmount()) c[i] = null;
-            else it.setAmount(it.getAmount() - t);
-        }
-        pl.getInventory().setStorageContents(c);
-        return removed;
-    }
-
-    // ---------- /sell ----------
-    public void sellHand(Player pl) {
-        ItemStack h = pl.getInventory().getItemInMainHand();
-        double pr = sellPrice(h.getType());
-        if (h.getType().isAir() || pr <= 0 || h.hasItemMeta()) {
-            p.msg(pl, "<red>Dieses Item kann nicht verkauft werden.");
-            return;
-        }
-        int n = h.getAmount();
-        pl.getInventory().setItemInMainHand(null);
-        p.data.add(pl.getUniqueId(), "money", n * pr);
-        p.msg(pl, "<green>Verkauft: " + n + "x " + h.getType().name() + " fuer $" + SmpCore.fmt(n * pr));
-    }
-
-    public void sellAll(Player pl) {
-        double total = 0;
-        int count = 0;
-        for (Material m : normal.keySet()) {
-            double pr = sellPrice(m);
-            if (pr <= 0) continue;
-            int n = take(pl, m, Integer.MAX_VALUE);
-            if (n > 0) {
-                total += n * pr;
-                count += n;
-            }
-        }
-        if (count == 0) {
-            p.msg(pl, "<red>Du hast nichts Verkaufbares.");
-            return;
-        }
-        p.data.add(pl.getUniqueId(), "money", total);
-        p.msg(pl, "<green>" + count + " Items verkauft fuer $" + SmpCore.fmt(total));
     }
 }
