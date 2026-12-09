@@ -51,7 +51,8 @@ public class Cmds implements CommandExecutor, TabCompleter {
         if (n.equals("smpcore")) {
             p.reloadConfig();
             p.shops.load();
-            p.msg(s, "<green>Config und Shops neu geladen.");
+            p.sell.load();
+            p.msg(s, "<green>Config, Shop und Verkaufspreise neu geladen.");
             return true;
         }
         if (!(s instanceof Player pl)) {
@@ -97,9 +98,11 @@ public class Cmds implements CommandExecutor, TabCompleter {
                 }
             }
             case "sell" -> {
-                if (label.equalsIgnoreCase("sellall") || (a.length > 0 && a[0].equalsIgnoreCase("all"))) p.shops.sellAll(pl);
-                else p.shops.sellHand(pl);
+                if (label.equalsIgnoreCase("sellall") || (a.length > 0 && a[0].equalsIgnoreCase("all"))) p.sell.sellAll(pl);
+                else if (a.length > 0 && a[0].equalsIgnoreCase("hand")) p.sell.sellHand(pl);
+                else p.sell.open(pl);
             }
+            case "sellmulti" -> p.sell.showMulti(pl);
             case "balance" -> {
                 OfflinePlayer t = a.length > 0 ? Bukkit.getOfflinePlayerIfCached(a[0]) : pl;
                 if (t == null) p.msg(pl, "<red>Spieler unbekannt.");
@@ -276,7 +279,7 @@ public class Cmds implements CommandExecutor, TabCompleter {
                 else if (a.length == 3) out = players();
             }
             case "sell" -> {
-                if (a.length == 1) out = List.of("all");
+                if (a.length == 1) out = List.of("hand", "all");
             }
             case "home", "delhome" -> {
                 if (a.length == 1 && s instanceof Player pl) out = new ArrayList<>(p.data.homes(pl.getUniqueId()));
