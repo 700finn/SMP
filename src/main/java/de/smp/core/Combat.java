@@ -64,7 +64,7 @@ public class Combat implements Listener {
         Player k = v.getKiller();
         if (k == null || k == v) return;
         p.data.add(k.getUniqueId(), "kills", 1);
-        int shards = p.getConfig().getInt("kill-shards", 5);
+        long shards = Math.round(p.getConfig().getInt("kill-shards", 5) * Perks.shardMult(k));
         if (shards > 0) {
             p.data.add(k.getUniqueId(), "shards", shards);
             p.msg(k, "<aqua>+" + shards + " Shards <gray>fuer den Kill");
