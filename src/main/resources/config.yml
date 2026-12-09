@@ -8,7 +8,7 @@ pearl-cooldown-seconds: 3   # Ender-Perlen-Cooldown im Kampf
 spawn:
   protect-radius: 1000       # Schutzradius um den Spawn (Bloecke)
 rtp:
-  radius: 5000
+  radius: 10000
   cooldown: 30
 homes:
   limit: 3
