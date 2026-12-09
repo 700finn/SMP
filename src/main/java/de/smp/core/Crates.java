@@ -227,7 +227,7 @@ public class Crates implements Listener {
                     pl.playSound(pl.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
                     p.msg(pl, "<green>Du hast gewonnen: <yellow>" + win.item().getAmount() + "x " + win.item().getType().name());
                 }
-                if (!closed) Bukkit.getScheduler().runTaskLater(p, pl::closeInventory, 40L);
+                if (!closed) Bukkit.getScheduler().runTaskLater(p, () -> pl.closeInventory(), 40L);
             }
         }.runTaskTimer(p, 0L, 4L);
     }
