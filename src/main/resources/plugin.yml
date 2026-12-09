@@ -34,9 +34,12 @@ commands:
     description: "Item in der Hand zum Shard-Shop hinzufuegen"
     usage: "/addtoshardshop <Preis>"
   sell:
-    description: "Items verkaufen"
-    usage: "/sell [all]"
+    description: "Verkaufs-Menue"
+    usage: "/sell [hand|all]"
     aliases: [sellall]
+  sellmulti:
+    description: "Dein Verkaufs-Multiplikator"
+    usage: "/sellmulti"
   balance:
     description: "Kontostand"
     usage: "/balance [Spieler]"
@@ -148,29 +151,35 @@ permissions:
   smp.perk.rtp.nocooldown:
     description: "Kein /rtp-Cooldown"
     default: false
+  smp.spawn.bypass:
+    description: "Darf am Spawn bauen, abbauen und kaempfen"
+    default: false
 
   # ---- Rang-Pakete (Perks) ----
   smp.rank.vip:
-    description: "VIP: 5 Homes, +25% Shards"
+    description: "VIP: 5 Homes, +25% Shards, +10% Verkauf"
     default: false
     children:
       smp.perk.homes.5: true
       smp.perk.shards.25: true
+      smp.perk.sell.10: true
   smp.rank.vipplus:
-    description: "VIP+: 8 Homes, +50% Shards, kein RTP-Cooldown"
+    description: "VIP+: 8 Homes, +50% Shards, +25% Verkauf, kein RTP-Cooldown"
     default: false
     children:
       smp.rank.vip: true
       smp.perk.homes.8: true
       smp.perk.shards.50: true
+      smp.perk.sell.25: true
       smp.perk.rtp.nocooldown: true
   smp.rank.media:
-    description: "Media: 10 Homes, +75% Shards, kein RTP-Cooldown"
+    description: "Media: 10 Homes, +75% Shards, +50% Verkauf, kein RTP-Cooldown"
     default: false
     children:
       smp.rank.vipplus: true
       smp.perk.homes.10: true
       smp.perk.shards.75: true
+      smp.perk.sell.50: true
 
   # ---- Rang-Pakete (Staff) ----
   smp.rank.helper:
@@ -205,3 +214,4 @@ permissions:
       smp.reload: true
       smp.homes.unlimited: true
       smp.perk.rtp.nocooldown: true
+      smp.spawn.bypass: true
