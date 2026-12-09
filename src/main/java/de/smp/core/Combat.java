@@ -1,6 +1,8 @@
 package de.smp.core;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.EnderPearl;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
@@ -8,6 +10,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
@@ -44,6 +47,15 @@ public class Combat implements Listener {
         if (a == null || a == v) return;
         tag(v);
         tag(a);
+    }
+
+    /** Im Kampf: Ender-Perlen-Cooldown (Standard 3 Sekunden statt 1). */
+    @EventHandler
+    public void onPearl(ProjectileLaunchEvent e) {
+        if (!(e.getEntity() instanceof EnderPearl pearl) || !(pearl.getShooter() instanceof Player pl) || !tagged(pl)) return;
+        int ticks = p.getConfig().getInt("pearl-cooldown-seconds", 3) * 20;
+        // einen Tick spaeter, damit der Standard-Cooldown von Minecraft ueberschrieben wird
+        Bukkit.getScheduler().runTask(p, () -> pl.setCooldown(Material.ENDER_PEARL, ticks));
     }
 
     @EventHandler
