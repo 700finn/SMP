@@ -117,8 +117,9 @@ public class Afk implements Listener {
             int s = secs.merge(u, 1, Integer::sum);
             if (s >= interval) {
                 secs.put(u, 0);
-                p.data.add(u, "shards", amount);
-                pl.sendActionBar(SmpCore.c("<aqua>+" + amount + " Shards"));
+                long gain = Math.max(1, Math.round(amount * Perks.shardMult(pl)));
+                p.data.add(u, "shards", gain);
+                pl.sendActionBar(SmpCore.c("<aqua>+" + gain + " Shards"));
             }
         }
     }
