@@ -6,7 +6,7 @@ kill-shards: 5
 combat-seconds: 15
 rtp:
   radius: 10000
-  cooldown: 10
+  cooldown: 16
 homes:
   limit: 3
 afk:
@@ -15,7 +15,7 @@ afk:
   shards-amount: 1
   captcha-minutes: 0
 anticheat:
-  threshold: 5          # ab so vielen Punkten taucht jemand in /sus auf
+  threshold: 3         # ab so vielen Punkten taucht jemand in /sus auf
   speed-limit: 0.9      # Blöcke pro Tick
   reach-limit: 3.5
-  cps-limit: 40
+  cps-limit: 50
