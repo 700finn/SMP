@@ -20,6 +20,7 @@ public final class SmpCore extends JavaPlugin {
     private static final String[] CMDS = {"spawn", "setspawn", "crate", "sus", "sustp", "afk", "shop", "shardshop",
             "addtoshardshop", "sell", "balance", "pay", "baltop", "shards", "rtp", "home", "sethome", "delhome",
             "bounty", "eco", "smpcore"};
+    private static final String[] STAFF_CMDS = {"freeze", "mute", "unmute", "vanish", "invsee", "staffchat", "clearchat"};
 
     public Data data;
     public Shops shops;
@@ -28,6 +29,7 @@ public final class SmpCore extends JavaPlugin {
     public AntiCheat ac;
     public Afk afk;
     public Combat combat;
+    public Staff staff;
 
     public static Component c(String s) {
         return MM.deserialize(s);
@@ -62,9 +64,10 @@ public final class SmpCore extends JavaPlugin {
         ac = new AntiCheat(this);
         afk = new Afk(this);
         combat = new Combat(this);
+        staff = new Staff(this);
 
         PluginManager pm = getServer().getPluginManager();
-        for (Listener l : new Listener[]{shops, crates, board, ac, afk, combat}) pm.registerEvents(l, this);
+        for (Listener l : new Listener[]{shops, crates, board, ac, afk, combat, staff}) pm.registerEvents(l, this);
 
         Cmds cmds = new Cmds(this);
         for (String n : CMDS) {
@@ -73,6 +76,10 @@ public final class SmpCore extends JavaPlugin {
                 pc.setExecutor(cmds);
                 pc.setTabCompleter(cmds);
             }
+        }
+        for (String n : STAFF_CMDS) {
+            PluginCommand pc = getCommand(n);
+            if (pc != null) pc.setExecutor(staff);
         }
 
         afk.init();
