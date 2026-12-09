@@ -1,33 +1,135 @@
-# buy = Kaufpreis pro Stück, sell = Verkaufspreis pro Stück (-1 = nicht kaufbar/verkaufbar)
-items:
-  COBBLESTONE: {buy: 2, sell: 0.5}
-  STONE: {buy: 3, sell: 1}
-  OAK_LOG: {buy: 6, sell: 2}
-  SPRUCE_LOG: {buy: 6, sell: 2}
-  SAND: {buy: 4, sell: 1}
-  GLASS: {buy: 6, sell: 2}
-  DIRT: {buy: 2, sell: 0.5}
-  COAL: {buy: 12, sell: 4}
-  IRON_INGOT: {buy: 40, sell: 15}
-  GOLD_INGOT: {buy: 80, sell: 30}
-  COPPER_INGOT: {buy: 15, sell: 5}
-  DIAMOND: {buy: 250, sell: 100}
-  EMERALD: {buy: 150, sell: 60}
-  REDSTONE: {buy: 10, sell: 3}
-  LAPIS_LAZULI: {buy: 10, sell: 3}
-  NETHERITE_INGOT: {buy: 3000, sell: 1200}
-  WHEAT: {buy: 5, sell: 2}
-  CARROT: {buy: 4, sell: 1.5}
-  POTATO: {buy: 4, sell: 1.5}
-  COOKED_BEEF: {buy: 12, sell: 4}
-  BREAD: {buy: 8, sell: 3}
-  GOLDEN_APPLE: {buy: 200, sell: 60}
-  ENDER_PEARL: {buy: 60, sell: 20}
-  BONE: {buy: 6, sell: 2}
-  STRING: {buy: 6, sell: 2}
-  GUNPOWDER: {buy: 10, sell: 3}
-  OBSIDIAN: {buy: 40, sell: 12}
-  ARROW: {buy: 3, sell: 1}
-  EXPERIENCE_BOTTLE: {buy: 50, sell: 15}
-  FIREWORK_ROCKET: {buy: 20, sell: 6}
-  WIND_CHARGE: {buy: 25, sell: 8}
+# Hier wird nur GEKAUFT (Preis pro Stueck). Verkauft wird ueber /sell, Preise in sell.yml.
+categories:
+  natur:
+    name: "<green>Natur"
+    icon: OAK_SAPLING
+    items:
+      OAK_LOG: 6
+      SPRUCE_LOG: 6
+      BIRCH_LOG: 6
+      SAND: 4
+      GRAVEL: 3
+      DIRT: 2
+      GRASS_BLOCK: 4
+      OAK_SAPLING: 8
+      WHEAT_SEEDS: 3
+      BONE_MEAL: 6
+      SUGAR_CANE: 5
+      BAMBOO: 3
+      CACTUS: 5
+      PUMPKIN: 8
+      KELP: 3
+      LILY_PAD: 5
+  redstone:
+    name: "<red>Redstone"
+    icon: REDSTONE
+    items:
+      REDSTONE: 10
+      REPEATER: 25
+      COMPARATOR: 40
+      OBSERVER: 35
+      PISTON: 30
+      STICKY_PISTON: 45
+      HOPPER: 60
+      DROPPER: 25
+      DISPENSER: 30
+      LEVER: 6
+      STONE_BUTTON: 4
+      REDSTONE_TORCH: 12
+      REDSTONE_LAMP: 25
+      SLIME_BLOCK: 50
+      HONEY_BLOCK: 40
+      TNT: 80
+      TARGET: 30
+      DAYLIGHT_DETECTOR: 45
+  pvp:
+    name: "<dark_red>PvP"
+    icon: DIAMOND_SWORD
+    items:
+      ENDER_PEARL: 60
+      GOLDEN_APPLE: 200
+      ARROW: 3
+      EXPERIENCE_BOTTLE: 50
+      FIREWORK_ROCKET: 20
+      WIND_CHARGE: 25
+      SHIELD: 80
+      BOW: 60
+      CROSSBOW: 80
+      TOTEM_OF_UNDYING: 1500
+      DIAMOND_SWORD: 400
+      DIAMOND_AXE: 400
+      DIAMOND_HELMET: 600
+      DIAMOND_CHESTPLATE: 1000
+      DIAMOND_LEGGINGS: 800
+      DIAMOND_BOOTS: 500
+      ELYTRA: 3000
+      COBWEB: 30
+      OBSIDIAN: 40
+      END_CRYSTAL: 200
+  essen:
+    name: "<gold>Essen"
+    icon: COOKED_BEEF
+    items:
+      COOKED_BEEF: 12
+      COOKED_PORKCHOP: 12
+      COOKED_CHICKEN: 10
+      COOKED_SALMON: 10
+      BREAD: 8
+      BAKED_POTATO: 6
+      GOLDEN_CARROT: 20
+      PUMPKIN_PIE: 15
+      APPLE: 6
+      CARROT: 4
+      POTATO: 4
+      SWEET_BERRIES: 3
+  ressourcen:
+    name: "<aqua>Ressourcen"
+    icon: DIAMOND
+    items:
+      COAL: 12
+      IRON_INGOT: 40
+      GOLD_INGOT: 80
+      COPPER_INGOT: 15
+      DIAMOND: 250
+      EMERALD: 150
+      LAPIS_LAZULI: 10
+      NETHERITE_INGOT: 3000
+      QUARTZ: 20
+      AMETHYST_SHARD: 25
+      STRING: 6
+      BONE: 6
+      GUNPOWDER: 10
+      LEATHER: 8
+      SLIME_BALL: 15
+      BLAZE_ROD: 40
+  bloecke:
+    name: "<white>Bloecke"
+    icon: STONE_BRICKS
+    items:
+      COBBLESTONE: 2
+      STONE: 3
+      DEEPSLATE: 4
+      GLASS: 6
+      OAK_PLANKS: 3
+      BRICKS: 12
+      QUARTZ_BLOCK: 25
+      TERRACOTTA: 8
+      WHITE_WOOL: 8
+      SMOOTH_STONE: 5
+      NETHERRACK: 2
+      END_STONE: 6
+  sonstiges:
+    name: "<light_purple>Sonstiges"
+    icon: ENDER_CHEST
+    items:
+      WATER_BUCKET: 30
+      LAVA_BUCKET: 40
+      CHEST: 15
+      ENDER_CHEST: 300
+      SHULKER_BOX: 800
+      ANVIL: 120
+      ENCHANTING_TABLE: 400
+      NAME_TAG: 100
+      TORCH: 2
+      BOOK: 20
+      BOOKSHELF: 60
