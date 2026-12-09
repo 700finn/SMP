@@ -1,7 +1,7 @@
 prefix: "<gold><bold>SMP</bold></gold> <dark_gray>» </dark_gray><gray>"
 server-name: "DEIN SMP"
 server-ip: "dein-server.net"
-start-money: 1000
+start-money: 300
 kill-shards: 5
 combat-seconds: 15
 pearl-cooldown-seconds: 3   # Ender-Perlen-Cooldown im Kampf
