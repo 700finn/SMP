@@ -83,10 +83,7 @@ public class Cmds implements CommandExecutor, TabCompleter {
                 else p.msg(pl, "<red>/sus [view|clear] [Spieler]");
             }
             case "sustp" -> p.ac.tpLast(pl);
-            case "afk" -> {
-                if (a.length > 0 && a[0].equalsIgnoreCase("confirm")) p.afk.confirm(pl);
-                else p.afk.toggle(pl);
-            }
+            case "afk" -> p.afk.toggle(pl);
             case "shop" -> p.shops.openShop(pl);
             case "shardshop" -> p.shops.openShard(pl);
             case "addtoshardshop" -> {
