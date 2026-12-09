@@ -18,18 +18,20 @@ import java.util.Locale;
 public final class SmpCore extends JavaPlugin {
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private static final String[] CMDS = {"spawn", "setspawn", "crate", "sus", "sustp", "afk", "shop", "shardshop",
-            "addtoshardshop", "sell", "balance", "pay", "baltop", "shards", "rtp", "home", "sethome", "delhome",
-            "bounty", "eco", "smpcore"};
+            "addtoshardshop", "sell", "sellmulti", "balance", "pay", "baltop", "shards", "rtp", "home", "sethome",
+            "delhome", "bounty", "eco", "smpcore"};
     private static final String[] STAFF_CMDS = {"freeze", "mute", "unmute", "vanish", "invsee", "staffchat", "clearchat"};
 
     public Data data;
     public Shops shops;
+    public Sell sell;
     public Crates crates;
     public Board board;
     public AntiCheat ac;
     public Afk afk;
     public Combat combat;
     public Staff staff;
+    public SpawnProtect spawnProtect;
 
     public static Component c(String s) {
         return MM.deserialize(s);
@@ -56,18 +58,23 @@ public final class SmpCore extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         if (!new File(getDataFolder(), "shop.yml").exists()) saveResource("shop.yml", false);
+        if (!new File(getDataFolder(), "sell.yml").exists()) saveResource("sell.yml", false);
 
         data = new Data(this);
         shops = new Shops(this);
+        sell = new Sell(this);
         crates = new Crates(this);
         board = new Board(this);
         ac = new AntiCheat(this);
         afk = new Afk(this);
         combat = new Combat(this);
         staff = new Staff(this);
+        spawnProtect = new SpawnProtect(this);
 
         PluginManager pm = getServer().getPluginManager();
-        for (Listener l : new Listener[]{shops, crates, board, ac, afk, combat, staff}) pm.registerEvents(l, this);
+        for (Listener l : new Listener[]{shops, sell, crates, board, ac, afk, combat, staff, spawnProtect}) {
+            pm.registerEvents(l, this);
+        }
 
         Cmds cmds = new Cmds(this);
         for (String n : CMDS) {
