@@ -17,7 +17,9 @@ import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Cmds implements CommandExecutor, TabCompleter {
-    private static final Set<String> ADMIN = Set.of("setspawn", "crate", "addtoshardshop", "eco", "smpcore");
+    private static final Map<String, String> PERM = Map.of(
+            "setspawn", "smp.setspawn", "crate", "smp.crate", "addtoshardshop", "smp.shardshop.add",
+            "eco", "smp.eco", "smpcore", "smp.reload", "sus", "smp.sus", "sustp", "smp.sus");
     private final SmpCore p;
     private final Map<UUID, Long> rtpCd = new HashMap<>();
 
@@ -37,11 +39,8 @@ public class Cmds implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender s, Command c, String label, String[] a) {
         String n = c.getName().toLowerCase();
-        if (ADMIN.contains(n) && !s.hasPermission("smp.admin")) {
-            p.msg(s, "<red>Dafuer hast du keine Rechte.");
-            return true;
-        }
-        if ((n.equals("sus") || n.equals("sustp")) && !s.hasPermission("smp.sus")) {
+        String need = PERM.get(n);
+        if (need != null && !s.hasPermission(need)) {
             p.msg(s, "<red>Dafuer hast du keine Rechte.");
             return true;
         }
@@ -135,7 +134,7 @@ public class Cmds implements CommandExecutor, TabCompleter {
             case "rtp" -> rtp(pl);
             case "sethome" -> {
                 String name = a.length > 0 ? a[0] : "home";
-                int lim = pl.hasPermission("smp.homes.unlimited") ? Integer.MAX_VALUE : p.getConfig().getInt("homes.limit", 3);
+                int lim = pl.hasPermission("smp.homes.unlimited") ? Integer.MAX_VALUE : Perks.homes(pl, p.getConfig().getInt("homes.limit", 3));
                 if (!p.data.homes(u).contains(name.toLowerCase()) && p.data.homes(u).size() >= lim) {
                     p.msg(pl, "<red>Du hast das Limit von " + lim + " Homes erreicht.");
                 } else {
@@ -180,7 +179,7 @@ public class Cmds implements CommandExecutor, TabCompleter {
     }
 
     private void eco(CommandSender s, String[] a) {
-        if (!s.hasPermission("smp.admin")) {
+        if (!s.hasPermission("smp.eco")) {
             p.msg(s, "<red>Dafuer hast du keine Rechte.");
             return;
         }
@@ -216,7 +215,7 @@ public class Cmds implements CommandExecutor, TabCompleter {
         long cd = p.getConfig().getLong("rtp.cooldown", 30) * 1000;
         Long last = rtpCd.get(pl.getUniqueId());
         long now = System.currentTimeMillis();
-        if (last != null && now - last < cd && !pl.hasPermission("smp.admin")) {
+        if (last != null && now - last < cd && !pl.hasPermission("smp.perk.rtp.nocooldown")) {
             p.msg(pl, "<red>Bitte warte noch " + ((cd - (now - last)) / 1000 + 1) + "s.");
             return;
         }
