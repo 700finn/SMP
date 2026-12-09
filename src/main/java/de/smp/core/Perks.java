@@ -30,4 +30,9 @@ public final class Perks {
     public static double shardMult(Player pl) {
         return 1.0 + max(pl, "smp.perk.shards.", 0) / 100.0;
     }
+
+    /** 1.0 = normal, 1.25 = +25% Verkaufserloes */
+    public static double sellMult(Player pl) {
+        return 1.0 + max(pl, "smp.perk.sell.", 0) / 100.0;
+    }
 }
