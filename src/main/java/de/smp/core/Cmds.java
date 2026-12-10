@@ -49,6 +49,11 @@ public class Cmds implements CommandExecutor, TabCompleter {
             return true;
         }
         if (n.equals("smpcore")) {
+            if (a.length > 0 && a[0].equalsIgnoreCase("dumpprices")) {
+                int cnt = p.sell.dump();
+                p.msg(s, "<green>sell.yml enthaelt jetzt die Preise aller " + cnt + " verkaufbaren Items.");
+                return true;
+            }
             p.reloadConfig();
             p.shops.load();
             p.sell.load();
@@ -280,6 +285,9 @@ public class Cmds implements CommandExecutor, TabCompleter {
             }
             case "sell" -> {
                 if (a.length == 1) out = List.of("hand", "all");
+            }
+            case "smpcore" -> {
+                if (a.length == 1) out = List.of("dumpprices");
             }
             case "home", "delhome" -> {
                 if (a.length == 1 && s instanceof Player pl) out = new ArrayList<>(p.data.homes(pl.getUniqueId()));
