@@ -28,7 +28,7 @@ commands:
     description: "Shop"
     usage: "/shop"
   shardshop:
-    description: "Shard-Shop"
+    description: "Shard-Shop mit Tagesangeboten"
     usage: "/shardshop"
   addtoshardshop:
     description: "Item in der Hand zum Shard-Shop hinzufuegen"
@@ -68,12 +68,38 @@ commands:
   bounty:
     description: "Kopfgeld aussetzen"
     usage: "/bounty <Spieler> <Betrag>"
+  bounties:
+    description: "Bounty-Board"
+    usage: "/bounties"
+    aliases: [bountyboard, bb]
+  stats:
+    description: "Statistiken"
+    usage: "/stats [Spieler]"
+  ah:
+    description: "Auktionshaus"
+    usage: "/ah [sell <Preis>|search <Begriff>|mine|returns]"
+    aliases: [auction, auktion]
+  tpa:
+    description: "Teleport-Anfrage senden"
+    usage: "/tpa <Spieler>"
+  tpahere:
+    description: "Spieler zu dir bitten"
+    usage: "/tpahere <Spieler>"
+  tpaccept:
+    description: "Teleport-Anfrage annehmen"
+    usage: "/tpaccept [Spieler]"
+  tpdeny:
+    description: "Teleport-Anfrage ablehnen"
+    usage: "/tpdeny [Spieler]"
+  tpaauto:
+    description: "Anfragen automatisch annehmen"
+    usage: "/tpaauto"
   eco:
     description: "Wirtschaft verwalten"
     usage: "/eco <give|take|set> <money|shards> <Spieler> <Betrag>"
   smpcore:
-    description: "Config neu laden"
-    usage: "/smpcore"
+    description: "Config neu laden / Preise exportieren"
+    usage: "/smpcore [dumpprices]"
   freeze:
     description: "Spieler einfrieren"
     usage: "/freeze <Spieler>"
@@ -157,29 +183,32 @@ permissions:
 
   # ---- Rang-Pakete (Perks) ----
   smp.rank.vip:
-    description: "VIP: 5 Homes, +25% Shards, +10% Verkauf"
+    description: "VIP: 5 Homes, +25% Shards, +10% Verkauf, 8 AH-Angebote"
     default: false
     children:
       smp.perk.homes.5: true
       smp.perk.shards.25: true
       smp.perk.sell.10: true
+      smp.perk.ah.8: true
   smp.rank.vipplus:
-    description: "VIP+: 8 Homes, +50% Shards, +25% Verkauf, kein RTP-Cooldown"
+    description: "VIP+: 8 Homes, +50% Shards, +25% Verkauf, 12 AH-Angebote, kein RTP-Cooldown"
     default: false
     children:
       smp.rank.vip: true
       smp.perk.homes.8: true
       smp.perk.shards.50: true
       smp.perk.sell.25: true
+      smp.perk.ah.12: true
       smp.perk.rtp.nocooldown: true
   smp.rank.media:
-    description: "Media: 10 Homes, +75% Shards, +50% Verkauf, kein RTP-Cooldown"
+    description: "Media: 10 Homes, +75% Shards, +50% Verkauf, 20 AH-Angebote, kein RTP-Cooldown"
     default: false
     children:
       smp.rank.vipplus: true
       smp.perk.homes.10: true
       smp.perk.shards.75: true
       smp.perk.sell.50: true
+      smp.perk.ah.20: true
 
   # ---- Rang-Pakete (Staff) ----
   smp.rank.helper:
