@@ -114,6 +114,25 @@ public class Cmds implements CommandExecutor, TabCompleter {
                 else p.msg(pl, "<yellow>" + t.getName() + "<gray>: <green>$" + SmpCore.fmt(p.data.get(t.getUniqueId(), "money")));
             }
             case "shards" -> p.msg(pl, "<gray>Du hast <aqua>" + (long) p.data.get(u, "shards") + " Shards<gray>.");
+            case "stats" -> {
+                OfflinePlayer t = a.length > 0 ? Bukkit.getOfflinePlayerIfCached(a[0]) : pl;
+                if (t == null) {
+                    p.msg(pl, "<red>Spieler unbekannt.");
+                } else {
+                    UUID tu = t.getUniqueId();
+                    double k = p.data.get(tu, "kills"), d = p.data.get(tu, "deaths");
+                    String kd = String.format(Locale.ROOT, "%.2f", d == 0 ? k : k / d);
+                    long secs = (long) p.data.get(tu, "playtime");
+                    pl.sendMessage(SmpCore.c("<gold><bold>Stats von " + t.getName()));
+                    pl.sendMessage(SmpCore.c("<gray>Kills: <red>" + (int) k + " <gray>| Tode: <red>" + (int) d + " <gray>| K/D: <yellow>" + kd));
+                    pl.sendMessage(SmpCore.c("<gray>Killstreak: <yellow>" + p.combat.streak(tu) + " <gray>| Beste: <yellow>" + (int) p.data.get(tu, "beststreak")));
+                    pl.sendMessage(SmpCore.c("<gray>Spielzeit: <yellow>" + (secs / 3600) + "h " + ((secs % 3600) / 60) + "m"));
+                    pl.sendMessage(SmpCore.c("<gray>Verkaufte Items: <yellow>" + (long) p.data.get(tu, "sold")));
+                    pl.sendMessage(SmpCore.c("<gray>Geld: <green>$" + SmpCore.fmt(p.data.get(tu, "money"))
+                            + " <gray>| Shards: <aqua>" + (long) p.data.get(tu, "shards")));
+                }
+            }
+            case "bounties" -> p.shops.openBounties(pl);
             case "pay" -> {
                 Player t = a.length > 1 ? Bukkit.getPlayerExact(a[0]) : null;
                 Double amt = a.length > 1 ? num(a[1]) : null;
@@ -275,7 +294,7 @@ public class Cmds implements CommandExecutor, TabCompleter {
                 if (a.length == 1) out = List.of("view", "clear");
                 else if (a.length == 2) out = players();
             }
-            case "pay", "bounty", "balance" -> {
+            case "pay", "bounty", "balance", "stats" -> {
                 if (a.length == 1) out = players();
             }
             case "eco" -> {
