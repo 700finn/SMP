@@ -19,8 +19,9 @@ public final class SmpCore extends JavaPlugin {
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private static final String[] CMDS = {"spawn", "setspawn", "crate", "sus", "sustp", "afk", "shop", "shardshop",
             "addtoshardshop", "sell", "sellmulti", "balance", "pay", "baltop", "shards", "rtp", "home", "sethome",
-            "delhome", "bounty", "eco", "smpcore"};
+            "delhome", "bounty", "bounties", "stats", "eco", "smpcore"};
     private static final String[] STAFF_CMDS = {"freeze", "mute", "unmute", "vanish", "invsee", "staffchat", "clearchat"};
+    private static final String[] TPA_CMDS = {"tpa", "tpahere", "tpaccept", "tpdeny", "tpaauto"};
 
     public Data data;
     public Shops shops;
@@ -32,6 +33,8 @@ public final class SmpCore extends JavaPlugin {
     public Combat combat;
     public Staff staff;
     public SpawnProtect spawnProtect;
+    public Tpa tpa;
+    public Auction auction;
 
     public static Component c(String s) {
         return MM.deserialize(s);
@@ -70,9 +73,11 @@ public final class SmpCore extends JavaPlugin {
         combat = new Combat(this);
         staff = new Staff(this);
         spawnProtect = new SpawnProtect(this);
+        tpa = new Tpa(this);
+        auction = new Auction(this);
 
         PluginManager pm = getServer().getPluginManager();
-        for (Listener l : new Listener[]{shops, sell, crates, board, ac, afk, combat, staff, spawnProtect}) {
+        for (Listener l : new Listener[]{shops, sell, crates, board, ac, afk, combat, staff, spawnProtect, auction}) {
             pm.registerEvents(l, this);
         }
 
@@ -88,6 +93,18 @@ public final class SmpCore extends JavaPlugin {
             PluginCommand pc = getCommand(n);
             if (pc != null) pc.setExecutor(staff);
         }
+        for (String n : TPA_CMDS) {
+            PluginCommand pc = getCommand(n);
+            if (pc != null) {
+                pc.setExecutor(tpa);
+                pc.setTabCompleter(tpa);
+            }
+        }
+        PluginCommand ah = getCommand("ah");
+        if (ah != null) {
+            ah.setExecutor(auction);
+            ah.setTabCompleter(auction);
+        }
 
         afk.init();
         Bukkit.getScheduler().runTaskTimer(this, () -> data.save(), 6000L, 6000L);
@@ -102,5 +119,6 @@ public final class SmpCore extends JavaPlugin {
         if (data != null) data.save();
         if (crates != null) crates.save();
         if (shops != null) shops.saveShard();
+        if (auction != null) auction.save();
     }
 }
