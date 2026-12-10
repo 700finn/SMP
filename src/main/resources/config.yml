@@ -5,11 +5,14 @@ start-money: 300
 kill-shards: 5
 combat-seconds: 15
 pearl-cooldown-seconds: 3   # Ender-Perlen-Cooldown im Kampf
+sellmulti:
+  per-item: 0.00002         # +0.002% Multi pro verkauftem Item (50.000 Items = x2.0)
+  max: 5.0                  # maximaler Multi durch Verkaufen (ohne Rang-Bonus)
 spawn:
-  protect-radius: 1000       # Schutzradius um den Spawn (Bloecke)
+  protect-radius: 10000    # Schutzradius um den Spawn (Bloecke)
 rtp:
   radius: 10000
-  cooldown: 30
+  cooldown: 10
 homes:
   limit: 3
 afk:
@@ -17,7 +20,7 @@ afk:
   shards-interval: 30   # alle X Sekunden
   shards-amount: 1
 anticheat:
-  threshold: 3        # ab so vielen Punkten taucht jemand in /sus auf
+  threshold: 3       # ab so vielen Punkten taucht jemand in /sus auf
   speed-limit: 0.9      # Blöcke pro Tick
   reach-limit: 3.5
   cps-limit: 50
