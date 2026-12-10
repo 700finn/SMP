@@ -1,6 +1,6 @@
 prefix: "<gold><bold>SMP</bold></gold> <dark_gray>» </dark_gray><gray>"
-server-name: "DEIN SMP"
-server-ip: "dein-server.net"
+server-name: "GLAZE SMP"
+server-ip: "glazesmp.minekeep.net"
 start-money: 300
 kill-shards: 5
 combat-seconds: 15
