@@ -13,11 +13,12 @@ import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
 public class Board implements Listener {
-    private static final String[] E = {"§0", "§1", "§2", "§3", "§4", "§5", "§6", "§7", "§8"};
+    private static final String[] E = {"§0", "§1", "§2", "§3", "§4", "§5", "§6", "§7", "§8", "§9"};
     private final SmpCore p;
     private final Map<UUID, Scoreboard> boards = new HashMap<>();
 
@@ -73,6 +74,7 @@ public class Board implements Listener {
         String time = (secs / 3600) + "h " + ((secs % 3600) / 60) + "m";
         int ping = pl.getPing();
         String pc = ping < 80 ? "<green>" : ping < 160 ? "<yellow>" : "<red>";
+        String multi = String.format(Locale.ROOT, "%.2f", p.sell.mult(pl));
         String[] lines = {
                 "",
                 "<gray>Geld: <green>$" + SmpCore.fmt(p.data.get(u, "money")),
@@ -80,6 +82,7 @@ public class Board implements Listener {
                 "<gray>Kills: <red>" + (int) p.data.get(u, "kills"),
                 "<gray>Tode: <red>" + (int) p.data.get(u, "deaths"),
                 "<gray>Spielzeit: <yellow>" + time,
+                "<gray>Sell-Multi: <green>x" + multi,
                 "<gray>Ping: " + pc + ping + "ms",
                 "",
                 "<yellow>" + p.getConfig().getString("server-ip", "")
