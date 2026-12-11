@@ -1,5 +1,5 @@
 prefix: "<gold><bold>SMP</bold></gold> <dark_gray>» </dark_gray><gray>"
-server-name: "GLAZE SMP"
+server-name: "DEIN SMP"
 server-ip: "dein-server.net"
 start-money: 500
 kill-shards: 5
@@ -9,7 +9,7 @@ sellmulti:
   per-item: 0.00002         # +0.002% Multi pro verkauftem Item (50.000 Items = x2.0)
   max: 5.0                  # maximaler Multi durch Verkaufen (ohne Rang-Bonus)
 spawn:
-  protect-radius: 10000        # Schutzradius um den Spawn (Bloecke)
+  protect-radius: 100000      # Schutzradius um den Spawn (Bloecke)
 rtp:
   radius: 10000
   cooldown: 30
@@ -22,8 +22,11 @@ ah:
   duration-hours: 48        # so lange laeuft ein Angebot
   max-listings: 5           # Angebote pro Spieler (Raenge duerfen mehr)
   min-price: 1
+team:
+  create-cost: 2500
+  max-members: 5            # Raenge duerfen mehr (smp.perk.team.<Zahl>)
 shard-deals:
-  count: 3                  # Tagesangebote (1 bis 5)
+  count: 1             # Tagesangebote (1 bis 5)
   discount-percent: 10
 killstreak:
   rewards:                  # Killstreak: Bonus-Shards
@@ -33,9 +36,9 @@ killstreak:
     15: 150
     25: 400
 balance:
-  windcharge-cooldown-seconds: 1  # 0 = aus
+  windcharge-cooldown-seconds: 2   # 0 = aus
   mace-max-damage: 30              # Grenze fuer den Basisschaden vor Ruestung, 0 = aus
-  mace-smash-cooldown-seconds: 3  # Mace-Cooldown nach einem Smash, 0 = aus
+  mace-smash-cooldown-seconds: 3   # Mace-Cooldown nach einem Smash, 0 = aus
 afk:
   world: afk
   shards-interval: 30   # alle X Sekunden
@@ -44,4 +47,76 @@ anticheat:
   threshold: 3         # ab so vielen Punkten taucht jemand in /sus auf
   speed-limit: 0.9      # Blöcke pro Tick
   reach-limit: 3.5
-  cps-limit: 50
+  cps-limit: 22
+
+rank-display:
+  chat: true            # Raenge im Chat anzeigen (aus, wenn du ein anderes Chat-Plugin nutzt)
+  tab: true             # Raenge in der Tab-Liste anzeigen
+
+# Von oben (hoechster Rang) nach unten. Der Schluessel ist auch der LuckPerms-Gruppenname.
+ranks:
+  owner:
+    permission: smp.rank.owner
+    prefix: "<dark_red><bold>OWNER</bold></dark_red>"
+    color: "<dark_red>"
+    icon: NETHER_STAR
+    parent: admin
+    perks:
+      - "Alle Admin-Rechte"
+      - "Darf Raenge vergeben (/guide rank)"
+  admin:
+    permission: smp.admin
+    prefix: "<red><bold>ADMIN</bold></red>"
+    color: "<red>"
+    icon: DIAMOND_BLOCK
+    parent: mod
+    perks:
+      - "Voller Zugriff auf alle Befehle"
+      - "/crate, /eco, /setspawn, /smpcore"
+  mod:
+    permission: smp.rank.mod
+    prefix: "<blue><bold>MOD</bold></blue>"
+    color: "<blue>"
+    icon: IRON_CHESTPLATE
+    parent: helper
+    perks:
+      - "/freeze, /vanish, /invsee"
+      - "Wird nicht vom Anticheat markiert"
+  helper:
+    permission: smp.rank.helper
+    prefix: "<aqua><bold>HELPER</bold></aqua>"
+    color: "<aqua>"
+    icon: LEATHER_CHESTPLATE
+    parent: ""
+    perks:
+      - "/mute, /unmute, /clearchat"
+      - "/sus, Staff-Chat (/sc)"
+  media:
+    permission: smp.rank.media
+    prefix: "<light_purple><bold>MEDIA</bold></light_purple>"
+    color: "<light_purple>"
+    icon: ENDER_EYE
+    parent: vipplus
+    perks:
+      - "10 Homes, Team bis 10, 20 AH-Angebote"
+      - "+75% Shards, +50% Verkaufs-Multi"
+      - "Kein /rtp-Cooldown"
+  vipplus:
+    permission: smp.rank.vipplus
+    prefix: "<gold><bold>VIP+</bold></gold>"
+    color: "<gold>"
+    icon: GOLD_BLOCK
+    parent: vip
+    perks:
+      - "8 Homes, Team bis 8, 12 AH-Angebote"
+      - "+50% Shards, +25% Verkaufs-Multi"
+      - "Kein /rtp-Cooldown"
+  vip:
+    permission: smp.rank.vip
+    prefix: "<green><bold>VIP</bold></green>"
+    color: "<green>"
+    icon: EMERALD
+    parent: ""
+    perks:
+      - "5 Homes, Team bis 6, 8 AH-Angebote"
+      - "+25% Shards, +10% Verkaufs-Multi"
