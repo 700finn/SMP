@@ -57,6 +57,7 @@ public class Cmds implements CommandExecutor, TabCompleter {
             p.reloadConfig();
             p.shops.load();
             p.sell.load();
+            p.ranks.load();
             p.msg(s, "<green>Config, Shop und Verkaufspreise neu geladen.");
             return true;
         }
