@@ -94,6 +94,18 @@ commands:
   tpaauto:
     description: "Anfragen automatisch annehmen"
     usage: "/tpaauto"
+  team:
+    description: "Teams und Clans"
+    usage: "/team <create|invite|accept|deny|leave|kick|disband|info|top|chat|ff|sethome|home|transfer>"
+    aliases: [clan]
+  tc:
+    description: "Team-Chat"
+    usage: "/tc <Text>"
+    aliases: [teamchat]
+  guide:
+    description: "Server-Guide mit Befehlen und Raengen"
+    usage: "/guide [ranks|setupranks|rank <Spieler> <Rang>]"
+    aliases: [anleitung]
   eco:
     description: "Wirtschaft verwalten"
     usage: "/eco <give|take|set> <money|shards> <Spieler> <Betrag>"
@@ -180,18 +192,22 @@ permissions:
   smp.spawn.bypass:
     description: "Darf am Spawn bauen, abbauen und kaempfen"
     default: false
+  smp.guide.rank:
+    description: "/guide setupranks und /guide rank (Raenge vergeben ueber LuckPerms)"
+    default: op
 
   # ---- Rang-Pakete (Perks) ----
   smp.rank.vip:
-    description: "VIP: 5 Homes, +25% Shards, +10% Verkauf, 8 AH-Angebote"
+    description: "VIP: 5 Homes, +25% Shards, +10% Verkauf, 8 AH-Angebote, Team bis 6"
     default: false
     children:
       smp.perk.homes.5: true
       smp.perk.shards.25: true
       smp.perk.sell.10: true
       smp.perk.ah.8: true
+      smp.perk.team.6: true
   smp.rank.vipplus:
-    description: "VIP+: 8 Homes, +50% Shards, +25% Verkauf, 12 AH-Angebote, kein RTP-Cooldown"
+    description: "VIP+: 8 Homes, +50% Shards, +25% Verkauf, 12 AH-Angebote, Team bis 8, kein RTP-Cooldown"
     default: false
     children:
       smp.rank.vip: true
@@ -199,9 +215,10 @@ permissions:
       smp.perk.shards.50: true
       smp.perk.sell.25: true
       smp.perk.ah.12: true
+      smp.perk.team.8: true
       smp.perk.rtp.nocooldown: true
   smp.rank.media:
-    description: "Media: 10 Homes, +75% Shards, +50% Verkauf, 20 AH-Angebote, kein RTP-Cooldown"
+    description: "Media: 10 Homes, +75% Shards, +50% Verkauf, 20 AH-Angebote, Team bis 10, kein RTP-Cooldown"
     default: false
     children:
       smp.rank.vipplus: true
@@ -209,6 +226,7 @@ permissions:
       smp.perk.shards.75: true
       smp.perk.sell.50: true
       smp.perk.ah.20: true
+      smp.perk.team.10: true
 
   # ---- Rang-Pakete (Staff) ----
   smp.rank.helper:
@@ -244,3 +262,9 @@ permissions:
       smp.homes.unlimited: true
       smp.perk.rtp.nocooldown: true
       smp.spawn.bypass: true
+  smp.rank.owner:
+    description: "Owner: Admin + Raenge vergeben"
+    default: false
+    children:
+      smp.admin: true
+      smp.guide.rank: true
