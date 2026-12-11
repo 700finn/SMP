@@ -22,6 +22,7 @@ public final class SmpCore extends JavaPlugin {
             "delhome", "bounty", "bounties", "stats", "eco", "smpcore"};
     private static final String[] STAFF_CMDS = {"freeze", "mute", "unmute", "vanish", "invsee", "staffchat", "clearchat"};
     private static final String[] TPA_CMDS = {"tpa", "tpahere", "tpaccept", "tpdeny", "tpaauto"};
+    private static final String[] TEAM_CMDS = {"team", "tc"};
 
     public Data data;
     public Shops shops;
@@ -35,6 +36,9 @@ public final class SmpCore extends JavaPlugin {
     public SpawnProtect spawnProtect;
     public Tpa tpa;
     public Auction auction;
+    public Ranks ranks;
+    public Teams teams;
+    public Guide guide;
 
     public static Component c(String s) {
         return MM.deserialize(s);
@@ -75,9 +79,13 @@ public final class SmpCore extends JavaPlugin {
         spawnProtect = new SpawnProtect(this);
         tpa = new Tpa(this);
         auction = new Auction(this);
+        ranks = new Ranks(this);
+        teams = new Teams(this);
+        guide = new Guide(this);
 
         PluginManager pm = getServer().getPluginManager();
-        for (Listener l : new Listener[]{shops, sell, crates, board, ac, afk, combat, staff, spawnProtect, auction}) {
+        for (Listener l : new Listener[]{shops, sell, crates, board, ac, afk, combat, staff, spawnProtect, auction,
+                ranks, teams, guide}) {
             pm.registerEvents(l, this);
         }
 
@@ -100,10 +108,22 @@ public final class SmpCore extends JavaPlugin {
                 pc.setTabCompleter(tpa);
             }
         }
+        for (String n : TEAM_CMDS) {
+            PluginCommand pc = getCommand(n);
+            if (pc != null) {
+                pc.setExecutor(teams);
+                pc.setTabCompleter(teams);
+            }
+        }
         PluginCommand ah = getCommand("ah");
         if (ah != null) {
             ah.setExecutor(auction);
             ah.setTabCompleter(auction);
+        }
+        PluginCommand gd = getCommand("guide");
+        if (gd != null) {
+            gd.setExecutor(guide);
+            gd.setTabCompleter(guide);
         }
 
         afk.init();
